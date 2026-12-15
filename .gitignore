@@ -1,0 +1,10 @@
+.env
+*.log
+*.tar.gz
+local-backups/
+uploads/
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/

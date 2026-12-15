@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DockVault</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h2>DockVault</h2>
+        <p>Secure File Storage</p>
+        <hr>
+        <a href="#">Dashboard</a>
+        <a href="#files">My Files</a>
+        <a href="#backup">Backups</a>
+        <a href="#status">System Status</a>
+    </aside>
+
+    <main>
+        <h1>Welcome to DockVault</h1>
+        <p>Containerized File Storage and Backup System</p>
+
+        <div class="cards">
+            <div class="card">
+                <h3>Total Files</h3>
+                <h2 id="fileCount">0</h2>
+            </div>
+
+            <div class="card" id="backup">
+                <h3>Backup Status</h3>
+                <h2 id="backupStatus">Checking...</h2>
+                <p id="backupDetails"></p>
+            </div>
+
+            <div class="card" id="status">
+                <h3>Frontend Status</h3>
+                <h2 class="online">Online</h2>
+            </div>
+        </div>
+
+        <section class="upload">
+            <h2>Upload Files</h2>
+            <input type="file" id="fileInput">
+            <button onclick="uploadFile()">Upload File</button>
+            <p id="message"></p>
+        </section>
+
+        <section class="upload" id="files">
+            <h2>My Files</h2>
+            <div id="fileList">No files uploaded</div>
+        </section>
+
+        <footer>Powered by Docker | DockVault</footer>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

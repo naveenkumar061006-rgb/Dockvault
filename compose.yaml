@@ -1,0 +1,87 @@
+services:
+  frontend:
+    build: ./frontend
+    image: dockvault-frontend:v2
+    container_name: dockvault-web
+    ports:
+      - "127.0.0.1:8080:80"
+    networks:
+      - frontend-net
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    image: dockvault-backend:v1
+    container_name: dockvault-api
+    volumes:
+      - files:/app/uploads
+      - backups:/app/backups:ro
+    networks:
+      - frontend-net
+      - backend-net
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 256m
+    cpus: 0.5
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  database:
+    image: mysql:8.4
+    container_name: dockvault-mysql
+    env_file:
+      - .env
+    volumes:
+      - db:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - backend-net
+    restart: unless-stopped
+
+  backup:
+    build: ./backup
+    image: dockvault-backup:v1
+    container_name: dockvault-backup
+    environment:
+      BACKUP_INTERVAL: "60"
+    volumes:
+      - files:/source:ro
+      - backups:/backup
+    network_mode: none
+    read_only: true
+    mem_limit: 128m
+    cpus: 0.5
+    restart: unless-stopped
+
+networks:
+  frontend-net:
+    driver: bridge
+
+  backend-net:
+    driver: bridge
+    internal: true
+
+volumes:
+  files:
+    external: true
+    name: dockvault-files
+
+  db:
+    external: true
+    name: dockvault-db
+
+  backups:
+    external: true
+    name: dockvault-backups
